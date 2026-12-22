@@ -52,6 +52,7 @@ function Register() {
                             </Form.Item>
                             <Form.Item
                                 label='Password'
+                                type='password'
                                 htmlFor='password'
                                 name="password"
                                 className='d-block'

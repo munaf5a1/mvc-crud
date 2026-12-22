@@ -37,6 +37,7 @@ function Login() {
                         >
                             <Input
                                 label='Password'
+                                type='password'
                                 htmlFor='password'
                                 name="password"
                                 className='d-block'
