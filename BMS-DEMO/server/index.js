@@ -12,7 +12,7 @@ app.use(express.json());
 
 app.use('/api/users', userRoutes);
 
-const PORT = 8080;
+const PORT = 8082;
 
 app.listen(PORT, ()=>{
     console.log("Server Running");
