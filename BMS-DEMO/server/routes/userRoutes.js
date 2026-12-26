@@ -4,6 +4,8 @@ const User = require("../models/userModel");
 
 const bcrypt = require("bcrypt");
 
+const jwt = require('jsonwebtoken');
+
 const router = express.Router();
 
 router.get("/", async (req, res) => {
@@ -33,7 +35,6 @@ router.post("/register", async (req, res) => {
         }
 
         const salt = await bcrypt.genSalt(10);
-        console.log(salt);
 
         const hashpwd = bcrypt.hashSync(req.body.password, salt);
 
@@ -75,9 +76,12 @@ router.post("/login", async (req, res)=>{
             })
         }
 
+        const token = jwt.sign({userID : user._id}, process.env.secret_key_jwt, {expiresIn: "1d"});
+
         res.send({
             success: true,
             message: "You've successfully logged in!",
+            token: token,
         })
 
     } catch (error) {

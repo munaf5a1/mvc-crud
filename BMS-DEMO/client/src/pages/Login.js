@@ -1,9 +1,25 @@
 import React from 'react';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button, Checkbox, Form, Input, message } from 'antd';
+import { LoginUser } from '../apiCalls/users';
 
 
 function Login() {
+    const nav = useNavigate()
+    const onFinish = async (values) =>{
+        try {
+            const response = await LoginUser(values);
+            if (response.success) {
+                message.success(response.message); 
+                localStorage.setItem('token', response.token);  
+                nav('/');
+            } else {
+                message.error(response.message);
+            }
+        } catch (error) {
+            message.error(error.message);
+        }
+    }
   return (
     <>
         <header className='App-header'>
@@ -12,7 +28,7 @@ function Login() {
                     <h1>Register to Book My Show</h1>
                 </section>
                 <section className='right-section'>
-                    <Form layout='vertical'>
+                    <Form layout='vertical' onFinish={onFinish}>
                         <Form.Item
                             label='Email'
                             htmlFor='email'
