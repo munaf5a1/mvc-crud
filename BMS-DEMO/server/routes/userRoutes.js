@@ -5,6 +5,7 @@ const User = require("../models/userModel");
 const bcrypt = require("bcrypt");
 
 const jwt = require('jsonwebtoken');
+const authMiddleware  = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
@@ -61,7 +62,7 @@ router.post("/login", async (req, res)=>{
         const user = await User.findOne({email: req.body.email});
         
         if (!user) {
-            res.send({
+            return res.status(401).send({
               success: false,
               message: "User does not exist please register"
             })         
@@ -70,7 +71,7 @@ router.post("/login", async (req, res)=>{
         const validpwd = await bcrypt.compare(req.body.password, user.password);
 
         if(!validpwd){
-            res.send({
+            return res.status(401).send({
                 success: false,
                 message: "Sorry, invalid password entred!"
             })
@@ -78,16 +79,31 @@ router.post("/login", async (req, res)=>{
 
         const token = jwt.sign({userID : user._id}, process.env.secret_key_jwt, {expiresIn: "1d"});
 
-        res.send({
+        return res.send({
             success: true,
             message: "You've successfully logged in!",
             token: token,
         })
 
     } catch (error) {
-        console.error(error)
+        console.error("Login failed:", error);
+        return res.status(500).send({
+            success: false,
+            message: "Login failed"
+        });
     }
     
+});
+
+//router-level-middleware
+router.get('/get-current-user', authMiddleware , async (req, res)=>{
+    const user = await User.findById(req.userId).select('-password');
+
+    res.send({
+        success: true,
+        message: 'You are authorized to go to the protected route!',
+        data: user
+    })
 })
 
 module.exports = router;
